@@ -1,5 +1,6 @@
 import { Shirt, Palette, Watch, Lightbulb } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { OutfitImageCard } from "./OutfitImageCard";
 
 export interface StyleRecommendation {
   outfit: {
@@ -14,19 +15,24 @@ export interface StyleRecommendation {
 
 interface StyleResultsProps {
   data: StyleRecommendation;
+  outfitImageUrl: string | null;
+  isImageLoading: boolean;
 }
 
-export function StyleResults({ data }: StyleResultsProps) {
+export function StyleResults({ data, outfitImageUrl, isImageLoading }: StyleResultsProps) {
   return (
     <div className="space-y-6">
-      {/* Outfit Card */}
-      <Card className="animate-fade-in-up gradient-card border-border/30 shadow-card overflow-hidden">
+      {/* Outfit Image Card */}
+      <OutfitImageCard imageUrl={outfitImageUrl} isLoading={isImageLoading} />
+
+      {/* Outfit Breakdown Card */}
+      <Card className="animate-fade-in-up gradient-card border-border/30 shadow-card overflow-hidden" style={{ animationDelay: "0.1s" }}>
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-3 font-serif text-xl">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <Shirt className="h-5 w-5 text-primary" />
             </div>
-            Recommended Outfit
+            Outfit Breakdown
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -50,28 +56,25 @@ export function StyleResults({ data }: StyleResultsProps) {
       {/* Color Palette Card */}
       <Card
         className="animate-fade-in-up gradient-card border-border/30 shadow-card overflow-hidden"
-        style={{ animationDelay: "0.1s" }}
+        style={{ animationDelay: "0.2s" }}
       >
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-3 font-serif text-xl">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <Palette className="h-5 w-5 text-primary" />
             </div>
-            Suggested Color Palette
+            Color Palette
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-3">
-            {data.colorPalette.map((color, index) => (
-              <div
-                key={index}
-                className="flex items-center gap-2 rounded-full bg-secondary/50 px-4 py-2"
-              >
+          <div className="flex flex-wrap gap-4">
+            {data.colorPalette.slice(0, 4).map((color, index) => (
+              <div key={index} className="flex flex-col items-center gap-2">
                 <div
-                  className="h-4 w-4 rounded-full border border-border/50 shadow-sm"
+                  className="h-12 w-12 rounded-xl border border-border/50 shadow-sm"
                   style={{ backgroundColor: color }}
                 />
-                <span className="text-sm font-medium">{color}</span>
+                <span className="text-xs font-medium text-muted-foreground">{color}</span>
               </div>
             ))}
           </div>
@@ -81,14 +84,14 @@ export function StyleResults({ data }: StyleResultsProps) {
       {/* Accessories Card */}
       <Card
         className="animate-fade-in-up gradient-card border-border/30 shadow-card overflow-hidden"
-        style={{ animationDelay: "0.2s" }}
+        style={{ animationDelay: "0.3s" }}
       >
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-3 font-serif text-xl">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
               <Watch className="h-5 w-5 text-primary" />
             </div>
-            Accessories Suggestions
+            Accessories
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -108,7 +111,7 @@ export function StyleResults({ data }: StyleResultsProps) {
       {/* Explanation Card */}
       <Card
         className="animate-fade-in-up gradient-card border-border/30 shadow-card overflow-hidden"
-        style={{ animationDelay: "0.3s" }}
+        style={{ animationDelay: "0.4s" }}
       >
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-3 font-serif text-xl">

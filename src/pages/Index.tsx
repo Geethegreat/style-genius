@@ -4,6 +4,7 @@ import { StyleForm, StyleFormData } from "@/components/StyleForm";
 import { StyleResults, StyleRecommendation } from "@/components/StyleResults";
 import { LoadingState } from "@/components/LoadingState";
 import { ErrorMessage } from "@/components/ErrorMessage";
+import { supabase } from "@/integrations/supabase/client";
 
 // Mock response for demo purposes (simulates API response)
 const getMockRecommendation = (data: StyleFormData): StyleRecommendation => {
@@ -66,38 +67,53 @@ const getMockRecommendation = (data: StyleFormData): StyleRecommendation => {
 
 const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [isImageLoading, setIsImageLoading] = useState(false);
   const [results, setResults] = useState<StyleRecommendation | null>(null);
+  const [outfitImageUrl, setOutfitImageUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lastFormData, setLastFormData] = useState<StyleFormData | null>(null);
+
+  const generateOutfitImage = async (outfit: StyleRecommendation['outfit'], gender: string, skinTone: string) => {
+    setIsImageLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-outfit-image', {
+        body: { outfit, gender, skinTone },
+      });
+
+      if (error) {
+        console.error('Error generating outfit image:', error);
+        return;
+      }
+
+      if (data?.imageUrl) {
+        setOutfitImageUrl(data.imageUrl);
+      }
+    } catch (err) {
+      console.error('Failed to generate outfit image:', err);
+    } finally {
+      setIsImageLoading(false);
+    }
+  };
 
   const handleSubmit = async (data: StyleFormData) => {
     setIsLoading(true);
     setError(null);
     setResults(null);
+    setOutfitImageUrl(null);
     setLastFormData(data);
 
     try {
-      // Attempt to call the API endpoint
-      const response = await fetch("/api/style", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        throw new Error("API request failed");
-      }
-
-      const result = await response.json();
-      setResults(result);
-    } catch {
-      // If API fails, use mock data for demo
-      console.log("API unavailable, using mock data for demo");
-      await new Promise((resolve) => setTimeout(resolve, 2000)); // Simulate API delay
+      // Use mock data for demo (replace with actual API call when backend is ready)
+      console.log("Generating style recommendation...");
+      await new Promise((resolve) => setTimeout(resolve, 1500));
       const mockResult = getMockRecommendation(data);
       setResults(mockResult);
+      
+      // Generate outfit image in background
+      generateOutfitImage(mockResult.outfit, data.gender, data.skinTone);
+    } catch (err) {
+      console.error('Error:', err);
+      setError("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -154,7 +170,11 @@ const Index = () => {
               <h2 className="font-serif text-2xl font-medium text-foreground">
                 Your Personalized Style
               </h2>
-              <StyleResults data={results} />
+              <StyleResults 
+                data={results} 
+                outfitImageUrl={outfitImageUrl} 
+                isImageLoading={isImageLoading} 
+              />
             </section>
           )}
         </main>
